@@ -103,6 +103,9 @@
    href: "#" = aún sin enlace. soon: true = se muestra como "PRONTO"/"SOON".
    main: true = plantilla destacada (la del capítulo más reciente). */
 const EN_READY = false;   // true cuando la versión en inglés esté completa (muestra ES/EN y el cruce entre canales)
+/* Catálogo publicado (pestaña «Web» de la hoja de la marca, publicada como CSV).
+   Si está vacío o falla la carga, se usan las plantillas de respaldo de abajo. */
+const CATALOGO_CSV = "";
 const DATA = {
   es: {
     title: "Finanzas para Adultos Chiquitos",
@@ -110,11 +113,11 @@ const DATA = {
     bio: "Finanzas para que no hagas de tu vida un desastre.\nUn capítulo nuevo cada semana (esperemos).",
     hFree: "Plantillas gratis", hFull: "Versiones completas", hSocial: "Míranos en",
     soon: "PRONTO", newTag: "Nuevo",
-    free: [
-      {tag:"L04", name:"Mi Próxima Meta", note:"Planea para qué estás juntando", href:"https://docs.google.com/forms/d/e/1FAIpQLSeE9H85fGo6dvYPGGPcZ137wV5aq33ZZiHmD3DUzyxH9yUEew/viewform", main:true},
-      {tag:"L03", name:"Tu Primer Presupuesto", note:"Decide adónde irá tu sueldo", href:"https://docs.google.com/forms/d/e/1FAIpQLSdhws1GW75B2bsoT63qQX8lWIeT5E8-5kTfosfJkguuyUVerQ/viewform"},
-      {tag:"L02", name:"Reto 7 Días", note:"Descubre adónde se va tu dinero", href:"https://docs.google.com/forms/d/e/1FAIpQLSeiEquG7pWYexbJyV50kUPgF68vANV2FZUNe6u1iRSNlwa9bA/viewform"},
-      {tag:"L01", name:"Tu Margen Real", note:"Calcula cuánto te queda de verdad", href:"https://docs.google.com/forms/d/e/1FAIpQLSdcXmpo2pDWaq5n29jhM4-zbXaytKNNPt1dYDl6rgsnzKfJ3g/viewform"}
+    free: [   /* respaldo: se reemplaza por el Catálogo */
+      {tag:"L04", name:"Mi Próxima Meta", note:"Planea para qué estás juntando", href:"#", main:true, soon:true},
+      {tag:"L03", name:"Tu Primer Presupuesto", note:"Decide adónde irá tu sueldo", href:"#", soon:true},
+      {tag:"L02", name:"Reto 7 Días", note:"Descubre adónde se va tu dinero", href:"#", soon:true},
+      {tag:"L01", name:"Tu Margen Real", note:"Calcula cuánto te queda de verdad", href:"#", soon:true}
     ],
     full: [
       {name:"Presupuesto Real", note:"El plan de tu mes, completo", href:"#", soon:true},
@@ -192,7 +195,44 @@ document.querySelector(".lang").hidden = !EN_READY;
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
 /* Idioma inicial: ?lang= en el enlace > idioma del celular > español */
 const q = new URLSearchParams(location.search).get("lang");
-render(!EN_READY ? "es" : q === "en" || q === "es" ? q : (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es");
+let LANG = !EN_READY ? "es" : q === "en" || q === "es" ? q : (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es";
+const _render = render; render = l => { LANG = l; _render(l); };
+render(LANG);
+
+/* CSV simple (comillas incluidas) → filas */
+function parseCSV(t){
+  const out = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"' && t[i+1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i+1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); out.push(row); }
+  return out;
+}
+
+/* Columnas de «Web»: Código, Idioma, Nombre, Texto, Destacada, Formulario */
+if (CATALOGO_CSV) {
+  fetch(CATALOGO_CSV, {cache: "no-store"})
+    .then(r => r.ok ? r.text() : Promise.reject(r.status))
+    .then(txt => {
+      const rows = parseCSV(txt).slice(1).filter(r => r[0] && /^https:\/\//.test(r[5] || ""));
+      ["es", "en"].forEach(l => {
+        const items = rows.filter(r => (r[1] || "es").trim() === l)
+          .sort((a, b) => b[0].localeCompare(a[0], undefined, {numeric: true}))
+          .map(r => ({tag: r[0], name: r[2], note: r[3], href: r[5], main: /^s[ií]/i.test(r[4] || "")}));
+        if (items.length) {
+          if (!items.some(i => i.main)) items[0].main = true;
+          DATA[l].free = items;
+        }
+      });
+      render(LANG);
+    })
+    .catch(() => { /* se queda con el respaldo */ });
+}
 </script>
 </body>
 </html>
