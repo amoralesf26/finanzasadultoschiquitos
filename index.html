@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanzas para Adultos Chiquitos · Paycheck Plot Twist</title>
+<meta name="description" content="Finanzas para tu primer sueldo · Money for your first paycheck">
+<meta property="og:image" content="FAC_avatar.png">
+<link rel="icon" href="FAC_avatar.svg" type="image/svg+xml">
+<style>
+  @font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format("woff2")}
+  @font-face{font-family:"Space Mono";font-weight:700;font-display:swap;src:url(fonts/space-mono-latin-700-normal.woff2) format("woff2")}
+  @font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2")}
+  @font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
+  :root{
+    --cream:#F6EEDC; --card:#FFFBF1; --ink:#1E1B16; --must:#F2B01E;
+    --coral:#E4572E; --orng:#F28C28; --green:#2E9E5B; --blue:#27365A; --grey:#7A715F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:"Space Grotesk",system-ui,sans-serif; font-weight:500;
+    background-image:linear-gradient(rgba(30,27,22,.04) 2px,transparent 2px),
+                     linear-gradient(90deg,rgba(30,27,22,.04) 2px,transparent 2px);
+    background-size:40px 40px; min-height:100vh;
+  }
+  main{max-width:480px;margin:0 auto;padding:20px 20px 32px}
+
+  .lang{display:flex;justify-content:flex-end;margin-bottom:18px}
+  .lang div{display:flex;border:3px solid var(--ink);border-radius:999px;overflow:hidden;
+            box-shadow:3px 3px 0 var(--ink);background:var(--card)}
+  .lang button{font:700 13px "Space Mono",monospace;letter-spacing:.08em;border:0;
+               background:transparent;color:var(--ink);padding:7px 14px;cursor:pointer}
+  .lang button[aria-pressed="true"]{background:var(--ink);color:var(--must)}
+
+  header{text-align:center;margin-bottom:28px}
+  .avatar{width:112px;height:112px;border-radius:50%;display:block;margin:0 auto 18px;
+          box-shadow:6px 6px 0 var(--ink)}
+  .kicker{font-family:"Space Mono",monospace;font-weight:700;font-size:13px;letter-spacing:.32em;text-transform:uppercase}
+  h1{font-family:"Anton",sans-serif;font-weight:400;font-size:40px;line-height:1.05;letter-spacing:.01em;
+     text-transform:uppercase;margin-top:2px}
+  .bio{margin-top:12px;font-size:16px;line-height:1.45;white-space:pre-line}
+  .bar{display:flex;gap:6px;max-width:220px;margin:16px auto 0}
+  .bar span{flex:1;height:6px}
+
+  h2{font-family:"Space Mono",monospace;font-weight:700;font-size:12px;letter-spacing:.24em;
+     text-transform:uppercase;margin:30px 0 12px}
+  .btn{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);
+       background:var(--card);border:3px solid var(--ink);border-radius:14px;
+       padding:14px 16px;margin-bottom:12px;box-shadow:4px 4px 0 var(--ink);
+       transition:transform .08s ease, box-shadow .08s ease}
+  a.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+  .btn.main{background:var(--must)}
+  .tag{flex:none;font-family:"Space Mono",monospace;font-weight:700;font-size:12px;
+       border:2px solid var(--ink);border-radius:8px;padding:4px 7px;background:var(--cream)}
+  .btn.main .tag{background:var(--ink);color:var(--must)}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-weight:700;font-size:17px}
+  .txt small{display:block;font-size:13px;color:var(--grey);margin-top:2px}
+  .btn.main .txt small{color:var(--ink);opacity:.75}
+  .arrow{flex:none;font-weight:700;font-size:20px}
+  .btn.soon{box-shadow:none;border-style:dashed;background:transparent}
+  .btn.soon .arrow{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.08em}
+
+  .social{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .social a{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;
+            color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:14px;
+            padding:12px 4px;box-shadow:4px 4px 0 var(--ink);font-weight:700;font-size:14px}
+  .social svg{width:26px;height:26px}
+  .other{margin-top:22px}
+  footer{margin-top:34px;text-align:center;font-size:13px;color:var(--grey);line-height:1.7}
+  footer a{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <nav class="lang" aria-label="Idioma / Language">
+    <div><button data-l="es">ES</button><button data-l="en">EN</button></div>
+  </nav>
+
+  <header>
+    <img class="avatar" id="avatar" alt="">
+    <div class="kicker" id="kicker"></div>
+    <h1 id="name"></h1>
+    <p class="bio" id="bio"></p>
+    <div class="bar" aria-hidden="true">
+      <span style="background:var(--coral)"></span><span style="background:var(--orng)"></span>
+      <span style="background:var(--green)"></span><span style="background:var(--blue)"></span>
+    </div>
+  </header>
+
+  <h2 id="h-free"></h2><div id="free"></div>
+  <h2 id="h-full"></h2><div id="full"></div>
+  <h2 id="h-social"></h2><nav class="social" id="social"></nav>
+  <a class="btn other" id="other" href="#"></a>
+  <footer id="footer"></footer>
+</main>
+
+<script>
+/* ===== CONTENIDO: lo único que se edita para agregar enlaces o plantillas =====
+   href: "#" = aún sin enlace. soon: true = se muestra como "PRONTO"/"SOON".
+   main: true = plantilla destacada (la del capítulo más reciente). */
+const EN_READY = false;   // true cuando la versión en inglés esté completa (muestra ES/EN y el cruce entre canales)
+const DATA = {
+  es: {
+    title: "Finanzas para Adultos Chiquitos",
+    avatar: "FAC_avatar.svg", kicker: "Finanzas para", name: "Adultos Chiquitos",
+    bio: "Finanzas para que no hagas de tu vida un desastre.\nUn capítulo nuevo cada semana (esperemos).",
+    hFree: "Plantillas gratis", hFull: "Versiones completas", hSocial: "Míranos en",
+    soon: "PRONTO", newTag: "Nuevo",
+    free: [
+      {tag:"L04", name:"Mi Próxima Meta", note:"Planea para qué estás juntando", href:"#", main:true, soon:true},
+      {tag:"L03", name:"Tu Primer Presupuesto", note:"Decide adónde irá tu sueldo", href:"#", soon:true},
+      {tag:"L02", name:"Reto 7 Días", note:"Descubre adónde se va tu dinero", href:"#", soon:true},
+      {tag:"L01", name:"Tu Margen Real", note:"Calcula cuánto te queda de verdad", href:"#", soon:true}
+    ],
+    full: [
+      {name:"Presupuesto Real", note:"El plan de tu mes, completo", href:"#", soon:true},
+      {name:"Mapa de Gastos", note:"Todo lo que gastas, mes a mes", href:"#", soon:true},
+      {name:"Mi Próxima Meta", note:"Hasta 5 metas con fecha", href:"#", soon:true}
+    ],
+    social: {youtube:"https://www.youtube.com/@finanzasadultoschiquitos",
+             instagram:"https://www.instagram.com/finanzasadultoschiquitos",
+             tiktok:"https://www.tiktok.com/@finanzasadultoschiquitos"},
+    other: {name:"Paycheck Plot Twist", note:"Our channel in English", lang:"en"},
+    contact: "Contacto", email: "hola@finanzasadultoschiquitos.com"
+  },
+  en: {
+    title: "Paycheck Plot Twist",
+    avatar: "PPT_avatar.svg", kicker: "Paycheck", name: "Plot Twist",
+    bio: "[BIO EN INGLÉS — POR DEFINIR]",
+    hFree: "Free templates", hFull: "Full versions", hSocial: "Find us on",
+    soon: "SOON", newTag: "New",
+    free: [
+      {tag:"L04", name:"[Plantilla L04]", note:"[Descripción]", href:"#", main:true},
+      {tag:"L03", name:"[Plantilla L03]", note:"[Descripción]", href:"#"},
+      {tag:"L02", name:"[Plantilla L02]", note:"[Descripción]", href:"#"},
+      {tag:"L01", name:"[Plantilla L01]", note:"[Descripción]", href:"#"}
+    ],
+    full: [],
+    social: {youtube:"#", instagram:"#", tiktok:"#"},
+    other: {name:"Finanzas para Adultos Chiquitos", note:"Nuestro canal en español", lang:"es"},
+    contact: "Contact", email: "hola@finanzasadultoschiquitos.com"
+  }
+};
+/* ============================================================================ */
+
+const ICONS = {
+  youtube:'<svg viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="#1E1B16"/></svg>',
+  instagram:'<svg viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#1E1B16"/></svg>',
+  tiktok:'<svg viewBox="0 0 24 24" fill="none" stroke="#1E1B16" stroke-width="2.2" stroke-linecap="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.6 2.4 4.3 5 4.5"/></svg>'
+};
+const LABEL = {youtube:"YouTube", instagram:"Instagram", tiktok:"TikTok"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function item(it, d, withTag){
+  const tag = withTag ? `<span class="tag">${esc(it.tag)}</span>` : "";
+  const note = it.main ? `${esc(d.newTag)} · ${esc(it.note)}` : esc(it.note);
+  const inner = `${tag}<span class="txt"><b>${esc(it.name)}</b><small>${note}</small></span>`;
+  return it.soon
+    ? `<div class="btn soon">${inner}<span class="arrow">${esc(d.soon)}</span></div>`
+    : `<a class="btn${it.main ? " main" : ""}" href="${esc(it.href)}">${inner}<span class="arrow">→</span></a>`;
+}
+
+function render(l){
+  const d = DATA[l];
+  document.documentElement.lang = l === "es" ? "es-PE" : "en-US";
+  document.title = d.title;
+  $("avatar").src = d.avatar; $("avatar").alt = d.title;
+  $("kicker").textContent = d.kicker; $("name").textContent = d.name; $("bio").textContent = d.bio;
+  $("h-free").textContent = d.hFree; $("free").innerHTML = d.free.map(i => item(i, d, true)).join("");
+  $("h-full").textContent = d.hFull; $("full").innerHTML = d.full.map(i => item(i, d, false)).join("");
+  $("h-full").hidden = !d.full.length;
+  $("h-social").textContent = d.hSocial;
+  $("social").innerHTML = Object.keys(LABEL).map(k => `<a href="${esc(d.social[k])}">${ICONS[k]}${LABEL[k]}</a>`).join("");
+  $("other").hidden = !EN_READY;
+  $("other").innerHTML = `<span class="txt"><b>${esc(d.other.name)}</b><small>${esc(d.other.note)}</small></span><span class="arrow">→</span>`;
+  $("other").onclick = e => { e.preventDefault(); setLang(d.other.lang); window.scrollTo(0,0); };
+  $("footer").innerHTML = `${esc(d.contact)}: <a href="mailto:${esc(d.email)}">${esc(d.email)}</a><br>© 2026 ${esc(d.title)}`;
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === l));
+}
+
+function setLang(l){
+  render(l);
+  const u = new URL(location.href); u.searchParams.set("lang", l); history.replaceState(null, "", u);
+}
+
+document.querySelector(".lang").hidden = !EN_READY;
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
+/* Idioma inicial: ?lang= en el enlace > idioma del celular > español */
+const q = new URLSearchParams(location.search).get("lang");
+render(!EN_READY ? "es" : q === "en" || q === "es" ? q : (navigator.language || "es").toLowerCase().startsWith("en") ? "en" : "es");
+</script>
+</body>
+</html>
