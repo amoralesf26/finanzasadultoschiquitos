@@ -102,7 +102,7 @@
 /* ===== CONTENIDO: lo único que se edita para agregar enlaces o plantillas =====
    href: "#" = aún sin enlace. soon: true = se muestra como "PRONTO"/"SOON".
    main: true = plantilla destacada (la del capítulo más reciente). */
-const EN_READY = false;   // true cuando la versión en inglés esté completa (muestra ES/EN y el cruce entre canales)
+const EN_READY = true;    // true cuando la versión en inglés esté completa (muestra ES/EN y el cruce entre canales)
 /* Catálogo publicado (pestaña «Web» de la hoja de la marca, publicada como CSV).
    Si está vacío o falla la carga, se usan las plantillas de respaldo de abajo. */
 const CATALOGO_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRweCnYgL0u4SNnqMpo_xUU6-ZD3T0Ib50g1XpTx_4Tb_gjaxoCCXwDJ3qsiAc9tJ3paSzvK6VilpdI/pub?gid=1461233884&single=true&output=csv";
@@ -133,14 +133,15 @@ const DATA = {
   en: {
     title: "Paycheck Plot Twist",
     avatar: "PPT_avatar.svg", kicker: "Paycheck", name: "Plot Twist",
-    bio: "[BIO EN INGLÉS — POR DEFINIR]",
+    bio: "Real life. Real bills. Money explained.\nA new episode every week.",
     hFree: "Free templates", hFull: "Full versions", hSocial: "Find us on",
     soon: "SOON", newTag: "New",
     free: [
-      {tag:"L04", name:"[Plantilla L04]", note:"[Descripción]", href:"#", main:true},
-      {tag:"L03", name:"[Plantilla L03]", note:"[Descripción]", href:"#"},
-      {tag:"L02", name:"[Plantilla L02]", note:"[Descripción]", href:"#"},
-      {tag:"L01", name:"[Plantilla L01]", note:"[Descripción]", href:"#"}
+      /* "SOON" hasta que cada una esté en el Catálogo con idioma "en" */
+      {tag:"L04", name:"Holiday Sinking Fund Planner", note:"Plan next Christmas, one paycheck at a time", href:"#", soon:true},
+      {tag:"L03", name:"My First Budget", note:"Give every dollar a job", href:"#", soon:true},
+      {tag:"L02", name:"7-Day Spending Challenge", note:"Find out where your money goes", href:"#", soon:true},
+      {tag:"L01", name:"Paycheck Planner", note:"See what's really left to spend", href:"#", soon:true}
     ],
     full: [],
     social: {youtube:"#", instagram:"#", tiktok:"#"},
@@ -178,7 +179,9 @@ function render(l){
   $("h-full").textContent = d.hFull; $("full").innerHTML = d.full.map(i => item(i, d, false)).join("");
   $("h-full").hidden = !d.full.length;
   $("h-social").textContent = d.hSocial;
-  $("social").innerHTML = Object.keys(LABEL).map(k => `<a href="${esc(d.social[k])}">${ICONS[k]}${LABEL[k]}</a>`).join("");
+  const nets = Object.keys(LABEL).filter(k => d.social[k] && d.social[k] !== "#");   // oculta redes sin enlace
+  $("h-social").hidden = $("social").hidden = !nets.length;
+  $("social").innerHTML = nets.map(k => `<a href="${esc(d.social[k])}">${ICONS[k]}${LABEL[k]}</a>`).join("");
   $("other").hidden = !EN_READY;
   $("other").innerHTML = `<span class="txt"><b>${esc(d.other.name)}</b><small>${esc(d.other.note)}</small></span><span class="arrow">→</span>`;
   $("other").onclick = e => { e.preventDefault(); setLang(d.other.lang); window.scrollTo(0,0); };
@@ -226,7 +229,9 @@ if (CATALOGO_CSV) {
           .map(r => ({tag: r[0], name: r[2], note: r[3], href: r[5], main: /^s[ií]/i.test(r[4] || "")}));
         if (items.length) {
           if (!items.some(i => i.main)) items[0].main = true;
-          DATA[l].free = items;
+          const tags = items.map(i => i.tag);   // conserva las "SOON" que aún no están en el Catálogo
+          DATA[l].free = items.concat(DATA[l].free.filter(i => i.soon && !tags.includes(i.tag)))
+            .sort((a, b) => b.tag.localeCompare(a.tag, undefined, {numeric: true}));
         }
       });
       render(LANG);
